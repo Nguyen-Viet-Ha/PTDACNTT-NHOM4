@@ -1,0 +1,23 @@
+# Environment secrets (Mục 3.3.2 Checklist #4: Không đưa mật khẩu lên Git)
+.env
+.env.local
+.env.*.local
+
+# Runtime SQLite database files (tự động khởi tạo & seed khi chạy npm start)
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+database/*.bak
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

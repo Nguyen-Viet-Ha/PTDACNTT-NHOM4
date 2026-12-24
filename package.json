@@ -1,0 +1,14 @@
+{
+  "name": "kimdong-bookstore",
+  "version": "1.0.0",
+  "description": "Website bán sách trực tuyến cho Công ty TNHH MTV Nhà xuất bản Kim Đồng (PTDA01 - Nhóm 04)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node src/db.js --reset",
+    "test": "node tests/run_14_test_cases.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
