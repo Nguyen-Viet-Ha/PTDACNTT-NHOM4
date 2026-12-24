@@ -1,8 +1,7 @@
 <div align="center">
 
-<img src="src/public/img/hero_festival.jpg" alt="Website bán sách NXB Kim Đồng" width="100%" style="border-radius:12px;" />
 
-# 📚 Website Bán Sách Trực Tuyến – Nhà Xuất Bản Kim Đồng
+#  Website Bán Sách Trực Tuyến – Nhà Xuất Bản Kim Đồng
 
 **Đồ án học phần Phát triển dự án Công nghệ Thông tin (`PTDA01`)**  
 **Lớp:** `20261IT6071003` &nbsp;•&nbsp; **Nhóm:** `04` &nbsp;•&nbsp; **GVHD:** `ThS. Nguyễn Đức Lưu`  
@@ -147,21 +146,6 @@ npm test
 
 ---
 
-## 7. Triển khai công khai để mọi người truy cập qua Internet (Miễn phí)
-
-Người xem (giảng viên, thành viên nhóm) **không cần cài bất kỳ môi trường nào**, chỉ cần bấm vào đường link web!
-
-### Cách 1: Deploy vĩnh viễn 24/7 lên Render.com *(Khuyên dùng)*
-1. Bấm thẳng nút **Deploy to Render** ở đầu trang README này (hoặc vào [render.com](https://render.com) → Đăng nhập bằng GitHub → **New + → Blueprint**).
-2. Chọn repository **`Nguyen-Viet-Ha/PTDACNTT-NHOM4`** → Render tự đọc file [`render.yaml`](render.yaml) và tự động cài Node.js 22 → Nhận ngay link HTTPS công khai dạng `https://kimdong-bookstore-nhom4.onrender.com`.
-
-### Cách 2: Mở link tạm thời trực tiếp từ máy tính khi thuyết trình
-Nếu đang chạy `npm start` ở `localhost:3000`, mở thêm 1 cửa sổ Terminal và chạy Cloudflare Tunnel:
-```powershell
-winget install --id Cloudflare.cloudflared
-cloudflared tunnel --url http://localhost:3000
-```
-Cloudflare cấp ngay đường link `https://xxxx.trycloudflare.com` để giảng viên và cả lớp mở trực tiếp trên điện thoại/máy tính.
 
 ---
 
