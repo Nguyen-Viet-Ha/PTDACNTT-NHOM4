@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhà xuất bản Kim Đồng – Hệ thống bán sách trực tuyến</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Top Crimson Bar (Official nxbkimdong.com.vn Style) -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-socials">
+        <span class="soc-pill" title="Facebook NXB Kim Đồng">f</span>
+        <span class="soc-pill" title="Instagram">ig</span>
+        <span class="soc-pill" title="YouTube">▶</span>
+      </div>
+      <div class="topbar-ticker">
+        <span>Chào mừng bạn đến với NXB KIM ĐỒNG — Miễn phí vận chuyển đơn từ 250.000đ • Nhập mã <strong>KIMDONG10</strong> giảm ngay 10%</span>
+      </div>
+      <div class="topbar-right">
+        <span>📞 (+84) <strong>1900571595</strong></span>
+        <span class="sep">|</span>
+        <span>✉ cskh_online@nxbkimdong.com.vn</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature Centered-Logo Main Header (Matching nxbkimdong.com.vn) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <!-- Left: Rounded Pill Search Bar with Live Dropdown -->
+      <div class="search-wrap">
+        <form class="search-form" id="globalSearchForm">
+          <input type="text" id="globalSearchInput" placeholder="Tìm kiếm sản phẩm, tác giả, mã sách..." autocomplete="off" />
+          <button type="submit" aria-label="Tìm kiếm">🔍</button>
+        </form>
+        <div id="searchSuggest" class="search-suggest hidden"></div>
+      </div>
+
+      <!-- Center: Official-style NXB Kim Đồng Emblem & Wordmark -->
+      <a href="#home" class="brand" onclick="navigate('home'); return false;">
+        <svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true" class="kd-seal">
+          <circle cx="32" cy="32" r="29" fill="#D51C24"/>
+          <circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 2" opacity="0.6"/>
+          <polygon points="32,12 35,21 44,21 37,26 40,35 32,30 24,35 27,26 20,21 29,21" fill="#FDE047"/>
+          <path d="M16 42 Q32 36 48 42 L48 48 Q32 42 16 48 Z" fill="#fff"/>
+          <text x="32" y="45" text-anchor="middle" font-family="Georgia,serif" font-size="9" font-weight="900" fill="#D51C24">KĐ</text>
+        </svg>
+        <div class="brand-text">
+          <strong>KIM ĐỒNG</strong>
+          <small>NHÀ XUẤT BẢN KIM ĐỒNG • 1957</small>
+        </div>
+      </a>
+
+      <!-- Right: Auth + Wishlist Heart + Shopping Cart -->
+      <div class="header-actions">
+        <div id="authHeaderSlot" class="auth-slot"></div>
+        <button class="icon-badge-btn" onclick="navigate('wishlist')" title="Sách yêu thích">
+          <span class="ib-icon">♡</span>
+          <span class="ib-count" id="wishBadge">0</span>
+        </button>
+        <button class="icon-badge-btn cart-pill-btn" onclick="navigate('cart')" title="Giỏ hàng">
+          <span class="ib-icon">🛒</span>
+          <span class="ib-count" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Clean White Nav Strip with Red "DANH MỤC SẢN PHẨM" Mega-Menu -->
+    <nav class="main-nav">
+      <div class="container nav-inner">
+        <div class="mega-trigger" id="megaTrigger">
+          <button class="cat-menu-btn" type="button" onclick="toggleMegaMenu()">
+            ☰ DANH MỤC SẢN PHẨM
+          </button>
+          <div class="mega-dropdown" id="megaDropdown">
+            <a href="#books" onclick="resetCatalogFilter(); navigate('books'); closeMegaMenu(); return false;"><strong>TẤT CẢ SẢN PHẨM</strong></a>
+            <div id="megaCatList"></div>
+            <div class="mega-age-item">
+              <span>ĐỘ TUỔI ĐỘC GIẢ</span>
+              <span>›</span>
+              <div class="mega-submenu">
+                <a href="#age-0-6" onclick="filterByAge('0-6'); closeMegaMenu(); return false;">Nhà trẻ – mẫu giáo (0 – 6)</a>
+                <a href="#age-6-11" onclick="filterByAge('6-11'); closeMegaMenu(); return false;">Nhi đồng (6 – 11)</a>
+                <a href="#age-11-15" onclick="filterByAge('11-15'); closeMegaMenu(); return false;">Thiếu niên (11 – 15)</a>
+                <a href="#age-15-18" onclick="filterByAge('15-18'); closeMegaMenu(); return false;">Tuổi mới lớn (15 – 18)</a>
+                <a href="#age-18+" onclick="filterByAge('18+'); closeMegaMenu(); return false;">Tuổi trưởng thành (Trên 18 tuổi)</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-links">
+          <a href="#home" data-nav="home" onclick="navigate('home'); return false;">TRANG CHỦ</a>
+          <a href="#books" data-nav="books" onclick="navigate('books'); return false;">SÁCH MỚI</a>
+          <a href="#manga" onclick="filterByCategory(1); return false;">MANGA – COMIC</a>
+          <a href="#wings" onclick="filterByCategory(6); return false;">WINGS BOOKS</a>
+          <a href="#combo" onclick="filterByCategory(8); return false;">COMBO ƯU ĐÃI</a>
+          <a href="#about" data-nav="about" onclick="navigate('about'); return false;">GIỚI THIỆU & LIÊN HỆ</a>
+        </div>
+
+        <button class="ai-nav-btn" type="button" onclick="toggleChatbot(true)">
+          ✨ Trợ lý chọn sách AI
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Main Dynamic Content Root -->
+  <main id="appRoot" class="app-main"></main>
+
+  <!-- Quick View Modal -->
+  <div id="quickViewBackdrop" class="qv-backdrop hidden" onclick="if(event.target===this) closeQuickView()">
+    <div class="qv-modal">
+      <button class="qv-close" onclick="closeQuickView()">✕</button>
+      <div id="quickViewBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating AI Book Advisor Chatbot Widget -->
+  <div class="chatbot-root" id="chatbotRoot">
+    <div class="chatbot-tooltip" id="chatbotTooltip" onclick="toggleChatbot(true)">
+      Cần tìm sách ưng ý? Hỏi Trợ lý Kim Đồng AI!
+    </div>
+    <button class="chatbot-fab" id="chatbotFab" onclick="toggleChatbot()" aria-label="Mở Trợ lý chọn sách AI">
+      <span class="fab-icon">🤖</span>
+      <span class="fab-dot"></span>
+    </button>
+
+    <section class="chatbot-window hidden" id="chatbotWindow" aria-label="Trợ lý chọn sách NXB Kim Đồng">
+      <header class="cb-header">
+        <div class="cb-head-info">
+          <div class="cb-avatar">📚</div>
+          <div>
+            <strong>Trợ lý chọn sách Kim Đồng</strong>
+            <small><span class="online-dot"></span> Sẵn sàng tư vấn theo độ tuổi & ngân sách</small>
+          </div>
+        </div>
+        <div class="cb-head-actions">
+          <button type="button" title="Làm mới hội thoại" onclick="resetChatbot()">↻</button>
+          <button type="button" title="Đóng khung chat" onclick="toggleChatbot(false)">✕</button>
+        </div>
+      </header>
+      <div class="cb-messages" id="cbMessages"></div>
+      <div class="cb-quick-bar" id="cbQuickBar"></div>
+      <form class="cb-input-form" id="cbForm">
+        <input type="text" id="cbInput" placeholder="VD: Tìm sách cho bé 6–11 tuổi dưới 100k..." autocomplete="off" />
+        <button type="submit" aria-label="Gửi">Gửi</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>NHÀ XUẤT BẢN KIM ĐỒNG</h4>
+        <p>Công ty TNHH Một thành viên Nhà xuất bản Kim Đồng – Trực thuộc Trung ương Đoàn TNCS Hồ Chí Minh (Thành lập ngày 17/06/1957).</p>
+        <p><strong>Trụ sở:</strong> Số 55 Quang Trung, Phường Nguyễn Du, Quận Hai Bà Trưng, Hà Nội.</p>
+        <p><strong>Hotline:</strong> 1900571595 &nbsp;|&nbsp; <strong>MST:</strong> 2712957268</p>
+      </div>
+      <div>
+        <h4>HỖ TRỢ ĐỘC GIẢ</h4>
+        <ul>
+          <li><a href="#books" onclick="navigate('books'); return false;">Tra cứu & lọc đầu sách</a></li>
+          <li><a href="#account" onclick="navigate('account'); return false;">Theo dõi & hủy đơn hàng</a></li>
+          <li><a href="#wishlist" onclick="navigate('wishlist'); return false;">Danh sách sách yêu thích</a></li>
+          <li><a href="#about" onclick="navigate('about'); return false;">Hệ thống nhà sách & Liên hệ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>TỦ SÁCH ĐẶC SẮC</h4>
+        <ul>
+          <li><a href="#cat-1" onclick="filterByCategory(1); return false;">Manga – Comic bản quyền</a></li>
+          <li><a href="#cat-2" onclick="filterByCategory(2); return false;">Văn học Việt Nam thiếu nhi</a></li>
+          <li><a href="#cat-6" onclick="filterByCategory(6); return false;">Wings Books – Sách trẻ hiện đại</a></li>
+          <li><a href="#cat-7" onclick="filterByCategory(7); return false;">2045 Books – Khoa học & AI</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>ĐỒ ÁN HỌC PHẦN PTDA01</h4>
+        <p>Phát triển dự án Website bán sách cho Công ty NXB Kim Đồng – <strong>Nhóm 04</strong> (Lớp 20261IT6071003 – FIT-HaUI).</p>
+        <p>Tích hợp đủ 12 User Stories, 13 màn hình, bảo mật RBAC & Trợ lý chọn sách AI trực tiếp trên CSDL.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">© 2026 Nhà xuất bản Kim Đồng – Nguyên mẫu sản phẩm PTDA01 (Nhóm 04).</div>
+    </div>
+  </footer>
+
+  <script src="/js/covers.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

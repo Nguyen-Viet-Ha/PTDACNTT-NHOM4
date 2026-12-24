@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị hệ thống – Nhà xuất bản Kim Đồng (PTDA01)</title>
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <strong>NXB KIM ĐỒNG</strong>
+        <small>Quản trị hệ thống • RBAC</small>
+      </div>
+      <nav class="sb-nav" id="sbNav">
+        <button data-tab="dashboard" class="active" onclick="switchTab('dashboard')">📊 Tổng quan</button>
+        <button data-tab="books" onclick="switchTab('books')">📚 Quản lý sản phẩm</button>
+        <button data-tab="categories" onclick="switchTab('categories')">🗂️ Quản lý danh mục</button>
+        <button data-tab="orders" onclick="switchTab('orders')">📦 Quản lý đơn hàng</button>
+        <button data-tab="users" onclick="switchTab('users')">👥 Người dùng & RBAC</button>
+        <button data-tab="promos" onclick="switchTab('promos')">🏷️ Khuyến mãi</button>
+        <button data-tab="reviews" onclick="switchTab('reviews')">⭐ Duyệt đánh giá</button>
+      </nav>
+      <div class="sb-foot">
+        <a href="/" class="sb-link">← Xem trang khách hàng</a>
+        <button class="sb-logout" onclick="adminLogout()">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-header">
+        <h1 id="pageTitle">Tổng quan vận hành</h1>
+        <div id="adminUserBadge" class="user-pill">Đang tải...</div>
+      </header>
+      <div id="adminToast" class="toast-container"></div>
+      <section id="adminContent" class="admin-content"></section>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Biểu mẫu</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

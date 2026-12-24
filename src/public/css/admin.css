@@ -1,0 +1,89 @@
+/* ==========================================================================
+   NXB KIM ĐỒNG ADMIN DASHBOARD STYLESHEET (5 Admin Screens - RBAC)
+   ========================================================================== */
+:root {
+  --red: #D51C24;
+  --navy: #0F172A;
+  --navy-light: #1E293B;
+  --bg: #F1F5F9;
+  --surface: #FFFFFF;
+  --ink: #0F172A;
+  --muted: #64748B;
+  --border: #E2E8F0;
+  --green: #059669;
+  --amber: #D97706;
+  --blue: #0284C7;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+button, input, select, textarea { font-family: inherit; }
+
+.admin-shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.sidebar { background: var(--navy); color: #E2E8F0; display: flex; flex-direction: column; padding: 20px 14px; }
+.sb-brand { padding: 8px 12px 18px; border-bottom: 1px solid #334155; margin-bottom: 14px; }
+.sb-brand strong { display: block; color: #F87171; font-size: 17px; letter-spacing: 0.3px; }
+.sb-brand small { color: #94A3B8; font-size: 12px; }
+.sb-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.sb-nav button { background: transparent; border: none; color: #CBD5E1; text-align: left; padding: 11px 14px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.sb-nav button:hover { background: var(--navy-light); color: #fff; }
+.sb-nav button.active { background: var(--red); color: #fff; }
+.sb-foot { border-top: 1px solid #334155; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.sb-link { color: #93C5FD; text-decoration: none; font-size: 13.5px; padding: 6px 10px; }
+.sb-logout { background: #334155; color: #fff; border: none; padding: 9px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+.admin-main { display: flex; flex-direction: column; min-width: 0; }
+.admin-header { background: var(--surface); padding: 16px 26px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.admin-header h1 { margin: 0; font-size: 20px; }
+.user-pill { background: #FEF2F2; color: var(--red); border: 1px solid #FECACA; padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+
+.admin-content { padding: 22px 26px; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; border-left: 5px solid var(--red); box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+.kpi-card small { color: var(--muted); font-size: 13px; font-weight: 600; display: block; margin-bottom: 6px; }
+.kpi-card strong { font-size: 24px; color: var(--ink); }
+
+.grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); overflow-x: auto; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+.card-head h2 { margin: 0; font-size: 17px; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { text-align: left; padding: 10px 10px; background: #F8FAFC; border-bottom: 2px solid var(--border); color: #334155; font-weight: 700; white-space: nowrap; }
+.tbl td { padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+.btn { padding: 7px 13px; border-radius: 7px; border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-primary { background: var(--red); color: #fff; }
+.btn-outline { background: #fff; border-color: #CBD5E1; color: var(--ink); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-danger { background: #DC2626; color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 12.5px; }
+
+.badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.b-ok { background: #D1FAE5; color: #065F46; }
+.b-warn { background: #FEF3C7; color: #92400E; }
+.b-err { background: #FEE2E2; color: #991B1B; }
+.b-info { background: #E0F2FE; color: #075985; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fg { margin-bottom: 10px; }
+.fg label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.fg input, .fg select, .fg textarea { width: 100%; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 7px; font-size: 13.5px; }
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; z-index: 90; padding: 16px; }
+.modal-backdrop.hidden { display: none; }
+.modal-box { background: #fff; border-radius: 14px; padding: 22px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.modal-head h3 { margin: 0; }
+.modal-close { background: #F1F5F9; border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+.toast-container { position: fixed; top: 18px; right: 18px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
+.toast { padding: 10px 15px; border-radius: 9px; color: #fff; font-weight: 600; font-size: 13.5px; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+.toast-ok { background: var(--green); }
+.toast-err { background: #DC2626; }
+
+@media (max-width: 900px) {
+  .admin-shell { grid-template-columns: 1fr; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .form-grid { grid-template-columns: 1fr; }
+}
