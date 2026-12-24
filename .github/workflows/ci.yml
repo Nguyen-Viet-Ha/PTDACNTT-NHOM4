@@ -1,0 +1,35 @@
+name: CI – Acceptance Tests (TC01–TC15)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    name: Syntax Check & 15 Acceptance Test Cases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify JavaScript syntax
+        run: |
+          node --check src/server.js
+          node --check src/db.js
+          node --check src/auth.js
+          node --check src/routes/public.js
+          node --check src/routes/admin.js
+          node --check src/routes/chatbot.js
+          node --check src/public/js/app.js
+          node --check src/public/js/chatbot.js
+          node --check src/public/js/admin.js
+
+      - name: Run 15 Acceptance & Security Test Cases (TC01–TC15)
+        run: npm test
