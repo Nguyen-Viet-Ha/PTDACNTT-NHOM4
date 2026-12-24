@@ -34,6 +34,9 @@ function sendJson(res, statusCode, data) {
     'Content-Type': 'application/json; charset=utf-8',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
   });
   res.end(payload);
   return true;
@@ -71,13 +74,22 @@ function serveFile(res, filePath, statusCode = 200) {
 
 function createAppServer(db) {
   return http.createServer(async (req, res) => {
-    const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    const pathname = parsed.pathname;
+    const cleanReqUrl = String(req.url || '/').replace(/^\/{2,}/, '/');
+    const parsed = new URL(cleanReqUrl, `http://${req.headers.host || 'localhost'}`);
+    const pathname = parsed.pathname.replace(/\/{2,}/g, '/');
     const query = Object.fromEntries(parsed.searchParams.entries());
 
     try {
-      // 1. API Routes
+      // 1. API Routes (with CORS preflight support)
       if (pathname.startsWith('/api/')) {
+        if (req.method === 'OPTIONS') {
+          res.writeHead(204, {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          });
+          return res.end();
+        }
         const body = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await readJsonBody(req) : {};
         if (await handleChatbotApi(req, res, pathname, body, db, sendJson)) return;
         if (await handleAdminApi(req, res, pathname, query, body, db, sendJson)) return;

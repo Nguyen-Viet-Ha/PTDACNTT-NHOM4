@@ -1,0 +1,914 @@
+{
+  "info": {
+    "_postman_id": "ptda01-nhom4-kimdong-2026",
+    "name": "PTDA01 - Kiểm thử API Website Bán Sách NXB Kim Đồng (Nhóm 04 - Chuẩn 100%)",
+    "description": "Bộ kịch bản kiểm thử API tự động khớp 100% với Backend Node.js 22 Dự án PTDA01 (12 User Stories, 15 Test Cases TC01–TC15: Chức năng, Biên tồn kho, Khuyến mãi, Hủy đơn hoàn kho, Bảo mật RBAC 403, Chống SQL Injection, Chống XSS, Chatbot AI). Có thể chạy lặp lại nhiều lần không lỗi trùng dữ liệu.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://kimdong-bookstore-nhom4.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "testEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newUserToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "shippingOrderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cancelOrderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "zeroStockBookId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tempCategoryId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Tài khoản, Phân quyền & Chống SQL Injection (TC01, TC08, TC13)",
+      "item": [
+        {
+          "name": "[TC01] Đăng ký tài khoản mới hợp lệ (scrypt hash)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const uniqueEmail = 'tester_' + Date.now() + '@kimdong.vn';",
+                  "pm.collectionVariables.set('testEmail', uniqueEmail);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 - Đăng ký tài khoản thành công', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về token phiên và vai trò CUSTOMER', function () {",
+                  "  pm.expect(json.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(json.user.VaiTro).to.eql('CUSTOMER');",
+                  "  pm.expect(json.user).to.not.have.property('MatKhauHash');",
+                  "});",
+                  "pm.collectionVariables.set('newUserToken', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hoTen\": \"Độc giả Kiểm thử PTDA\",\n  \"email\": \"{{testEmail}}\",\n  \"soDienThoai\": \"0911222333\",\n  \"diaChi\": \"Cầu Diễn, Bắc Từ Liêm, Hà Nội\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "[TC01] Chặn đăng ký trùng Email (HTTP 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409 - Từ chối email đã tồn tại', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Có thông báo lỗi tiếng Việt rõ ràng', function () {",
+                  "  pm.expect(pm.response.json().error).to.include('Email');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hoTen\": \"Tài khoản trùng\",\n  \"email\": \"{{testEmail}}\",\n  \"soDienThoai\": \"0911222333\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "[TC01] Đăng nhập Khách hàng mẫu (lưu customerToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Đăng nhập Khách hàng thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.user.VaiTro).to.eql('CUSTOMER');",
+                  "pm.collectionVariables.set('customerToken', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"khachhang@kimdong-demo.vn\",\n  \"password\": \"KimDong@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "[TC13] Chống SQL Injection tại API Đăng nhập (HTTP 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401 - Chặn payload SQL Injection khi đăng nhập', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Không cấp token trái phép', function () {",
+                  "  pm.expect(pm.response.json()).to.not.have.property('token');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"' OR 1=1 --\",\n  \"password\": \"batky\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "[TC08] Đăng nhập Quản trị viên mẫu (lưu adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Đăng nhập Quản trị viên thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.expect(json.user.VaiTro).to.eql('ADMIN');",
+                  "pm.collectionVariables.set('adminToken', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@kimdong-demo.vn\",\n  \"password\": \"Admin@2026\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "[TC08] Bảo mật RBAC - Chặn Khách hàng vào /api/admin/dashboard (HTTP 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403 Forbidden - Chặn tài khoản CUSTOMER vào khu vực Quản trị', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test('Thông báo rõ từ chối phân quyền RBAC', function () {",
+                  "  pm.expect(pm.response.json().error).to.include('403');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/admin/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Tìm kiếm, Lọc độ tuổi & Chi tiết sách (TC02, TC03, TC13)",
+      "item": [
+        {
+          "name": "[TC02] Tìm kiếm sách theo từ khóa + lọc độ tuổi 6-11",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Tìm kiếm thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về ít nhất 1 đầu sách Doraemon đúng độ tuổi 6-11', function () {",
+                  "  pm.expect(json.books.length).to.be.above(0);",
+                  "  pm.expect(json.books[0].NhomDoTuoi).to.eql('6-11');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/books?q=Doraemon&age=6-11"
+          }
+        },
+        {
+          "name": "[TC13] Chống SQL Injection tại API Tìm kiếm sách",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Không lỗi SQL và không bị rò rỉ dữ liệu', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Danh sách trả về rỗng an toàn (Parameterized Query)', function () {",
+                  "  pm.expect(pm.response.json().books).to.have.lengthOf(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/books?q=%27%20OR%201%3D1%3B%20DROP%20TABLE%20Sach%3B%20--"
+          }
+        },
+        {
+          "name": "[TC03] Xem chi tiết đầu sách đầy đủ thông số xuất bản",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Tải chi tiết sách thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const b = pm.response.json().book;",
+                  "pm.test('Đầy đủ MaSKU, KhuonKho, SoTrang, TacGia, AnhBia', function () {",
+                  "  pm.expect(b.MaSKU).to.be.a('string').and.not.empty;",
+                  "  pm.expect(b.KhuonKho).to.be.a('string').and.not.empty;",
+                  "  pm.expect(b.SoTrang).to.be.above(0);",
+                  "  pm.expect(b.AnhBia).to.include('/img/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/books/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Giỏ hàng, Mã giảm giá & Quy trình Đơn hàng (TC04, TC05, TC06, TC09, TC12)",
+      "item": [
+        {
+          "name": "[TC04] Thêm sách hợp lệ vào giỏ hàng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Thêm vào giỏ hàng thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{newUserToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSach\": 2,\n  \"soLuong\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/items"
+          }
+        },
+        {
+          "name": "[TC04] Kiểm thử biên - Chặn cập nhật giỏ hàng vượt tồn kho (HTTP 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 - Chặn số lượng vượt tồn kho', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Thông báo rõ lỗi vượt tồn kho', function () {",
+                  "  pm.expect(pm.response.json().error).to.include('tồn kho');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{newUserToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soLuong\": 9999\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/items/2"
+          }
+        },
+        {
+          "name": "[TC12] Áp mã khuyến mãi KIMDONG10 hợp lệ (giảm 10%)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Mã KIMDONG10 hợp lệ', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Tính đúng mức giảm 10% của 200.000đ = 20.000đ', function () {",
+                  "  pm.expect(json.valid).to.eql(true);",
+                  "  pm.expect(json.discount).to.eql(20000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"KIMDONG10\",\n  \"subtotal\": 200000\n}"
+            },
+            "url": "{{baseUrl}}/api/promos/validate"
+          }
+        },
+        {
+          "name": "[TC12] Từ chối mã giảm giá hết hạn HETHAN50 (HTTP 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 - Từ chối mã hết hạn', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Báo rõ mã đã hết hạn', function () {",
+                  "  pm.expect(pm.response.json().error).to.include('hết hạn');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"HETHAN50\",\n  \"subtotal\": 200000\n}"
+            },
+            "url": "{{baseUrl}}/api/promos/validate"
+          }
+        },
+        {
+          "name": "[TC05] Đặt hàng thành công (trạng thái PENDING & trừ tồn kho)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 - Tạo đơn hàng thành công', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Đơn mới ở trạng thái PENDING', function () {",
+                  "  pm.expect(json.order.TrangThai).to.eql('PENDING');",
+                  "});",
+                  "pm.collectionVariables.set('shippingOrderId', json.order.MaDonHang);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{newUserToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenNguoiNhan\": \"Nguyễn Việt Hà\",\n  \"soDienThoaiNhan\": \"0911222333\",\n  \"diaChiGiao\": \"Cầu Diễn, Bắc Từ Liêm, Hà Nội\",\n  \"phuongThucTT\": \"COD\"\n}"
+            },
+            "url": "{{baseUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "[TC06] Quản trị chuyển trạng thái đơn sang PACKING",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Chuyển sang Đang đóng gói', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trangThai\": \"PACKING\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/orders/{{shippingOrderId}}/status"
+          }
+        },
+        {
+          "name": "[TC06] Quản trị chuyển trạng thái đơn sang SHIPPING",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Chuyển sang Đang giao hàng', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trangThai\": \"SHIPPING\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/orders/{{shippingOrderId}}/status"
+          }
+        },
+        {
+          "name": "[TC09] Chặn khách tự hủy đơn đã sang SHIPPING (HTTP 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 - Chặn hủy đơn Đang giao hàng', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{newUserToken}}" }],
+            "url": "{{baseUrl}}/api/orders/{{shippingOrderId}}/cancel"
+          }
+        },
+        {
+          "name": "[TC09-Prep1] Thêm 1 cuốn sách để kiểm thử hủy đơn PENDING",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Thêm sách chuẩn bị hủy đơn', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{newUserToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSach\": 3,\n  \"soLuong\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/items"
+          }
+        },
+        {
+          "name": "[TC09-Prep2] Tạo đơn PENDING mới để kiểm thử hủy & hoàn kho",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 - Tạo đơn PENDING', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set('cancelOrderId', pm.response.json().order.MaDonHang);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{newUserToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenNguoiNhan\": \"Test Hủy Đơn\",\n  \"soDienThoaiNhan\": \"0911222333\",\n  \"diaChiGiao\": \"Hà Nội\",\n  \"phuongThucTT\": \"COD\"\n}"
+            },
+            "url": "{{baseUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "[TC09] Hủy đơn PENDING hợp lệ & hoàn trả tồn kho tự động",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Hủy đơn PENDING và hoàn kho thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Thông báo xác nhận hoàn trả tồn kho', function () {",
+                  "  pm.expect(pm.response.json().message).to.include('hoàn trả tồn kho');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{newUserToken}}" }],
+            "url": "{{baseUrl}}/api/orders/{{cancelOrderId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Đánh giá chống XSS, Quản trị Kho/Danh mục & Chatbot AI (TC07, TC10, TC11, TC15)",
+      "item": [
+        {
+          "name": "[TC10] Chặn người chưa mua sách gửi đánh giá (HTTP 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403 - Chỉ khách đã giao hàng thành công mới được đánh giá', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{newUserToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soSao\": 5,\n  \"noiDung\": \"Chưa mua sách nhưng thử gửi đánh giá\"\n}"
+            },
+            "url": "{{baseUrl}}/api/books/1/reviews"
+          }
+        },
+        {
+          "name": "[TC10] Khách đã mua gửi đánh giá chứa XSS (<script>) được mã hóa an toàn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 - Lưu đánh giá hợp lệ', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const content = pm.response.json().review.NoiDung;",
+                  "pm.test('Chống XSS - Đã mã hóa thẻ <script> thành &lt;script&gt;', function () {",
+                  "  pm.expect(content).to.not.include('<script>');",
+                  "  pm.expect(content).to.include('&lt;script&gt;');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soSao\": 5,\n  \"noiDung\": \"Sách rất hay <script>alert(1)</script>\"\n}"
+            },
+            "url": "{{baseUrl}}/api/books/1/reviews"
+          }
+        },
+        {
+          "name": "[TC07] Admin thêm đầu sách tồn kho = 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 - Admin tạo đầu sách thành công', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set('zeroStockBookId', pm.response.json().book.MaSach);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSKU\": \"KD-TEST-{{$timestamp}}\",\n  \"tenSach\": \"Sách Kiểm Thử Tồn Kho 0\",\n  \"maDanhMuc\": 1,\n  \"nhomDoTuoi\": \"6-11\",\n  \"tacGia\": \"NXB Kim Đồng\",\n  \"giaBia\": 50000,\n  \"giaUuDai\": 45000,\n  \"tonKho\": 0\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/books"
+          }
+        },
+        {
+          "name": "[TC07] Khách mua sách tồn kho = 0 bị khóa tự động (HTTP 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 - Chặn mua sách hết hàng (tonKho = 0)', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSach\": {{zeroStockBookId}},\n  \"soLuong\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/items"
+          }
+        },
+        {
+          "name": "[TC07-Cleanup] Admin dọn xóa sách kiểm thử vừa tạo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Xóa sạch sách test', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/books/{{zeroStockBookId}}"
+          }
+        },
+        {
+          "name": "[TC11] Chặn xóa danh mục đang chứa đầu sách (HTTP 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 - Chặn xóa danh mục còn sách trực thuộc', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/categories/1"
+          }
+        },
+        {
+          "name": "[TC11] Admin tạo danh mục con & xóa danh mục rỗng thành công",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 - Tạo danh mục con thành công', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.collectionVariables.set('tempCategoryId', pm.response.json().category.MaDanhMuc);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenDanhMuc\": \"Danh mục kiểm thử {{$timestamp}}\",\n  \"maDanhMucCha\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/categories"
+          }
+        },
+        {
+          "name": "[TC11-Cleanup] Xóa danh mục rỗng vừa tạo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Xóa danh mục rỗng thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/categories/{{tempCategoryId}}"
+          }
+        },
+        {
+          "name": "[TC15] Chatbot AI tư vấn sách theo độ tuổi & ngân sách thật trong CSDL",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Chatbot AI phản hồi thành công', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Trả về sách thật đúng độ tuổi 6-11 và giá <= 150.000đ', function () {",
+                  "  pm.expect(json.books.length).to.be.above(0);",
+                  "  json.books.forEach(function (b) {",
+                  "    pm.expect(b.NhomDoTuoi).to.eql('6-11');",
+                  "    pm.expect(b.GiaUuDai).to.be.at.most(150000);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Gợi ý sách cho bé 6-11 tuổi dưới 150k\"\n}"
+            },
+            "url": "{{baseUrl}}/api/chatbot"
+          }
+        },
+        {
+          "name": "[TC15] Chatbot AI liệt kê mã giảm giá còn hiệu lực (không gợi ý mã hết hạn)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 - Chatbot trả lời mã giảm giá', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const reply = pm.response.json().reply;",
+                  "pm.test('Có mã KIMDONG10 và không gợi ý HETHAN50', function () {",
+                  "  pm.expect(reply).to.include('KIMDONG10');",
+                  "  pm.expect(reply).to.not.include('HETHAN50');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hôm nay có mã giảm giá nào không?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/chatbot"
+          }
+        }
+      ]
+    }
+  ]
+}

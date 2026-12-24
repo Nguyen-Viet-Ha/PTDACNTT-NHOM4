@@ -78,10 +78,13 @@ function clearSessionCookie(res) {
 }
 
 function getCurrentUser(req, db) {
-  const cookies = parseCookies(req);
-  let token = cookies[COOKIE_NAME];
-  if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+  let token = '';
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
     token = req.headers.authorization.slice(7).trim();
+  }
+  if (!token) {
+    const cookies = parseCookies(req);
+    token = cookies[COOKIE_NAME];
   }
   const decoded = verifyToken(token);
   if (!decoded || !decoded.id) return null;

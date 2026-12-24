@@ -317,10 +317,10 @@ function seedData(db) {
     INSERT INTO KhuyenMai (MaCode, TenChuongTrinh, LoaiGiam, GiaTriGiam, GiamToiDa, DonToiThieu, NgayBatDau, NgayKetThuc, GioiHanLuot, DaDung, TrangThai)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
   `);
-  insertPromo.run('KIMDONG10', 'Giảm 10% tối đa 50.000đ (đơn từ 100.000đ)', 'PERCENT', 10, 50000, 100000, '2026-01-01', '2027-12-31', 500, 12);
-  insertPromo.run('THIEUNHI20K', 'Giảm trực tiếp 20.000đ (đơn từ 150.000đ)', 'FIXED', 20000, 20000, 150000, '2026-01-01', '2027-12-31', 300, 8);
-  insertPromo.run('FREESHIP', 'Hỗ trợ 15.000đ phí vận chuyển (đơn từ 80.000đ)', 'FIXED', 15000, 15000, 80000, '2026-01-01', '2027-12-31', 500, 21);
-  insertPromo.run('HETHAN50', 'Mã ưu đãi đã hết hạn (kiểm thử TC12)', 'PERCENT', 50, 100000, 50000, '2025-01-01', '2025-12-31', 10, 0);
+  insertPromo.run('KIMDONG10', 'Giảm 10% tối đa 50.000đ (đơn từ 100.000đ)', 'PERCENT', 10, 50000, 100000, '2024-01-01', '2029-12-31', 500, 12);
+  insertPromo.run('THIEUNHI20K', 'Giảm trực tiếp 20.000đ (đơn từ 150.000đ)', 'FIXED', 20000, 20000, 150000, '2024-01-01', '2029-12-31', 300, 8);
+  insertPromo.run('FREESHIP', 'Hỗ trợ 15.000đ phí vận chuyển (đơn từ 80.000đ)', 'FIXED', 15000, 15000, 80000, '2024-01-01', '2029-12-31', 500, 21);
+  insertPromo.run('HETHAN50', 'Mã ưu đãi đã hết hạn (kiểm thử TC12)', 'PERCENT', 50, 100000, 50000, '2024-01-01', '2024-12-31', 10, 0);
 
   // 5. Seed 2 Sample Orders for khachhang@kimdong-demo.vn (1 DELIVERED for review demo + 1 PENDING for cancel demo)
   const customer = db.prepare('SELECT MaNguoiDung FROM NguoiDung WHERE Email = ?').get('khachhang@kimdong-demo.vn');
