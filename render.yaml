@@ -1,0 +1,15 @@
+# Render.com Blueprint – Triển khai công khai miễn phí 1-Click (Node.js 22)
+services:
+  - type: web
+    name: kimdong-bookstore-nhom4
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: "echo 'Zero-dependency Node 22 build ready'"
+    startCommand: "npm start"
+    healthCheckPath: /api/categories
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: SESSION_SECRET
+        generateValue: true
