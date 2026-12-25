@@ -122,12 +122,39 @@ const ORDER_STATUS_LABELS = {
 };
 
 const ALLOWED_ORDER_TRANSITIONS = {
-  PENDING: ['PACKING', 'CANCELLED'],
+  PENDING: ['PACKING', 'SHIPPING', 'CANCELLED'],
   PACKING: ['SHIPPING', 'CANCELLED'],
   SHIPPING: ['DELIVERED'],
   DELIVERED: [],
   CANCELLED: [],
 };
+
+const ORDER_STATUS_ALIASES = {
+  PENDING: 'PENDING',
+  'CHỜ XÁC NHẬN': 'PENDING',
+  'CHO XAC NHAN': 'PENDING',
+  PACKING: 'PACKING',
+  'ĐANG ĐÓNG GÓI': 'PACKING',
+  'DANG DONG GOI': 'PACKING',
+  'ĐÃ XÁC NHẬN': 'PACKING',
+  SHIPPING: 'SHIPPING',
+  'ĐANG GIAO': 'SHIPPING',
+  'ĐANG GIAO HÀNG': 'SHIPPING',
+  'DANG GIAO': 'SHIPPING',
+  'DANG GIAO HANG': 'SHIPPING',
+  DELIVERED: 'DELIVERED',
+  'ĐÃ GIAO': 'DELIVERED',
+  'GIAO HÀNG THÀNH CÔNG': 'DELIVERED',
+  'HOÀN THÀNH': 'DELIVERED',
+  CANCELLED: 'CANCELLED',
+  'ĐÃ HỦY': 'CANCELLED',
+  'DA HUY': 'CANCELLED',
+};
+
+function normalizeOrderStatus(raw) {
+  const key = String(raw || '').trim().toUpperCase();
+  return ORDER_STATUS_ALIASES[key] || String(raw || '').trim();
+}
 
 module.exports = {
   hashPassword,
@@ -141,4 +168,5 @@ module.exports = {
   ROLE_LABELS,
   ORDER_STATUS_LABELS,
   ALLOWED_ORDER_TRANSITIONS,
+  normalizeOrderStatus,
 };

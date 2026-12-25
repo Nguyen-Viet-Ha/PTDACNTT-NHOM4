@@ -8,6 +8,7 @@ const {
   ROLE_LABELS,
   ORDER_STATUS_LABELS,
   ALLOWED_ORDER_TRANSITIONS,
+  normalizeOrderStatus,
 } = require('../auth');
 
 function checkRbac(req, res, db, allowedRoles, sendJson) {
@@ -260,11 +261,11 @@ async function handleAdminApi(req, res, pathname, query, body, db, sendJson) {
   }
 
   const adminOrdStatusMatch = pathname.match(/^\/api\/admin\/orders\/(\d+)\/status$/);
-  if (adminOrdStatusMatch && req.method === 'PUT') {
+  if (adminOrdStatusMatch && ['PUT', 'PATCH'].includes(req.method)) {
     const user = checkRbac(req, res, db, ['ADMIN', 'STAFF'], sendJson);
     if (!user) return true;
     const orderId = Number(adminOrdStatusMatch[1]);
-    const nextStatus = String(body.trangThai || '').trim();
+    const nextStatus = normalizeOrderStatus(body.trangThai || body.status);
     const order = db.prepare('SELECT * FROM DonHang WHERE MaDonHang = ?').get(orderId);
     if (!order) return sendJson(res, 404, { error: 'Không tìm thấy đơn hàng.' });
 

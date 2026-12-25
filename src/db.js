@@ -174,7 +174,7 @@ function createSchema(db) {
 function getCatalogSeedBooks() {
   return [
     ['CB513700001', 'Combo Holmes ở Kyoto (9 Cuốn)', 8, '15-18', 'Wings Books', 'Mai Mochizuki', 'Hoàng Lan',
-      315000, 180000, 18, '13 x 19 cm', 1800, 'Bìa mềm', 1950, '2026-08-10',
+      315000, 180000, 120, '13 x 19 cm', 1800, 'Bìa mềm', 1950, '2026-08-10',
       'Trọn bộ 9 tập tiểu thuyết trinh thám nhẹ nhàng bối cảnh cố đô Kyoto cổ kính kết hợp kiến thức cổ vật và văn hóa Nhật Bản.', '#991B1B', '/img/cover_detective_kyoto.jpg', 1, 142],
     ['KD-DR-001', 'Doraemon - Truyện ngắn Tập 1 (Bản mới)', 1, '6-11', 'Kim Đồng', 'Fujiko F Fujio', 'Nguyễn Thị Bích Hà',
       25000, 22500, 65, '11.3 x 17.6 cm', 192, 'Bìa mềm', 140, '2026-06-01',
@@ -281,8 +281,12 @@ function seedMissingCatalogBooks(db) {
 function seedData(db) {
   const userCount = db.prepare('SELECT COUNT(*) AS c FROM NguoiDung').get().c;
   if (userCount > 0) {
-    // Auto-append any newly added catalog books cleanly without overwriting existing user data
+    // Auto-append any newly added catalog books & expired test promos cleanly
     seedMissingCatalogBooks(db);
+    db.prepare(`
+      INSERT OR IGNORE INTO KhuyenMai (MaCode, TenChuongTrinh, LoaiGiam, GiaTriGiam, GiamToiDa, DonToiThieu, NgayBatDau, NgayKetThuc, GioiHanLuot, DaDung, TrangThai)
+      VALUES ('EXPIRED10', 'Mã ưu đãi hết hạn kiểm thử TC12', 'PERCENT', 10, 50000, 50000, '2024-01-01', '2024-12-31', 10, 0, 1)
+    `).run();
     return;
   }
 
@@ -321,6 +325,7 @@ function seedData(db) {
   insertPromo.run('THIEUNHI20K', 'Giảm trực tiếp 20.000đ (đơn từ 150.000đ)', 'FIXED', 20000, 20000, 150000, '2024-01-01', '2029-12-31', 300, 8);
   insertPromo.run('FREESHIP', 'Hỗ trợ 15.000đ phí vận chuyển (đơn từ 80.000đ)', 'FIXED', 15000, 15000, 80000, '2024-01-01', '2029-12-31', 500, 21);
   insertPromo.run('HETHAN50', 'Mã ưu đãi đã hết hạn (kiểm thử TC12)', 'PERCENT', 50, 100000, 50000, '2024-01-01', '2024-12-31', 10, 0);
+  insertPromo.run('EXPIRED10', 'Mã ưu đãi hết hạn kiểm thử TC12', 'PERCENT', 10, 50000, 50000, '2024-01-01', '2024-12-31', 10, 0);
 
   // 5. Seed 2 Sample Orders for khachhang@kimdong-demo.vn (1 DELIVERED for review demo + 1 PENDING for cancel demo)
   const customer = db.prepare('SELECT MaNguoiDung FROM NguoiDung WHERE Email = ?').get('khachhang@kimdong-demo.vn');
