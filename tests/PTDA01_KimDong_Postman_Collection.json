@@ -273,11 +273,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 200 - Không lỗi SQL và không bị rò rỉ dữ liệu', function () {",
-                  "  pm.response.to.have.status(200);",
+                  "pm.test('Chặn an toàn SQL Injection (200 Parameterized Query hoặc 403 Cloudflare WAF)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 400, 403]);",
                   "});",
-                  "pm.test('Danh sách trả về rỗng an toàn (Parameterized Query)', function () {",
-                  "  pm.expect(pm.response.json().books).to.have.lengthOf(0);",
+                  "pm.test('Không phát sinh lỗi 500 và không rò rỉ dữ liệu sách', function () {",
+                  "  if (pm.response.code === 200) {",
+                  "    pm.expect(pm.response.json().books).to.have.lengthOf(0);",
+                  "  } else {",
+                  "    pm.expect(pm.response.code).to.not.eql(500);",
+                  "  }",
                   "});"
                 ]
               }
